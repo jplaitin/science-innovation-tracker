@@ -1,0 +1,19 @@
+# Local-only scripts and instructions
+/myScripts/
+/myInstructions/
+
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS-generated files
+*.log
+.DS_Store
+Thumbs.db
