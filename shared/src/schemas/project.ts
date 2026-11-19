@@ -9,11 +9,7 @@ export const projectCategorySchema = z.enum([
   "other",
 ]);
 
-export const projectStatusSchema = z.enum([
-  "proposed",
-  "active",
-  "completed",
-]);
+export const projectStatusSchema = z.enum(["proposed", "active", "completed"]);
 
 export const projectSchema = z.object({
   id: z.string().trim().min(1),

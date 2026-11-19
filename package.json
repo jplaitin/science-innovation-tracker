@@ -10,7 +10,16 @@
     "backend",
     "shared"
   ],
+  "scripts": {
+    "build": "npm run build --workspace @science-innovation-tracker/shared && npm run build --workspace @science-innovation-tracker/backend && npm run build --workspace @science-innovation-tracker/frontend",
+    "typecheck": "npm run typecheck --workspace @science-innovation-tracker/shared && npm run typecheck --workspace @science-innovation-tracker/backend && npm run typecheck --workspace @science-innovation-tracker/frontend",
+    "test": "npm run test --workspace @science-innovation-tracker/backend",
+    "verify": "npm run build && npm run typecheck && npm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
   "devDependencies": {
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2"
   },
   "allowScripts": {

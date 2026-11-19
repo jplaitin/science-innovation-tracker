@@ -1,54 +1,67 @@
 # Science & Innovation Tracker
 
-Science & Innovation Tracker is a planned full-stack web application for exploring interesting scientific news and innovation projects. It aims to make developments in science easier to browse and understand, while providing a practical way to explore the projects, organizations, and funding behind them.
+Science & Innovation Tracker is a TypeScript monorepo containing a React interface and an Express
+API. The current application loads a small sample of science and innovation project data and
+displays it in a single project list.
 
-This is also a portfolio project: its goal is to demonstrate thoughtful software design, maintainable TypeScript, testing, and clear documentation—not just to collect features.
+## Implemented features
 
-## Why this project?
+- Express API endpoint at `GET /api/projects`
+- Shared Zod schema for validating project records
+- In-memory project repository with one demo project
+- React UI that loads the project list and renders loading, error, and empty states
+- Vite development proxy from `/api` to the backend
+- Backend route tests with Vitest and Supertest
 
-Scientific discoveries and innovations are exciting, but information about them can be spread across many sources. This project will provide a focused place to browse and explore that information.
+Project data is held in memory and resets whenever the backend restarts. There is currently no
+database or persistent storage.
 
-Building it is also an opportunity to apply and demonstrate full-stack development skills, including API design, data validation, automated testing, and a clear separation between frontend, backend, and shared code.
+## Prerequisites
 
-## Planned features
+- Node.js 24 (the root package requires `>=24 <25`)
+- npm with npm workspaces support
 
-The initial version is planned to include:
+## Installation and setup
 
-- A dashboard of science and innovation projects or stories.
-- Search and filtering by category and status.
-- Useful details such as summaries, organizations, and dates.
-- A REST API for listing and managing projects.
-- Input validation and consistent API error handling.
-- Loading, empty, and error states in the user interface.
+From the repository root:
 
-The first version is intended to use a small sample dataset held in memory. Data will reset when the backend restarts; persistent storage may be considered later.
+```text
+npm install
+npm run build --workspace shared
+```
 
-## Technology
+The shared package publishes compiled JavaScript and declarations from `shared/dist`; building it
+makes those package exports available to the backend and frontend.
 
-The planned stack is:
+## Development commands
 
-- Node.js 24 LTS and TypeScript
-- React and Vite for the frontend
-- Express for the backend
-- Zod for shared schemas and validation
-- npm workspaces for the monorepo
-- Vitest and Testing Library for automated tests
+Run the frontend and backend in separate terminals from the repository root:
 
-## Project structure
+```text
+npm run dev --workspace backend
+npm run dev --workspace frontend
+```
 
-- `frontend/` — user interface and frontend-specific documentation
-- `backend/` — REST API and backend-specific documentation
-- `shared/` — schemas and types used by both applications
-- `docs/` — architecture and API documentation
+The backend listens on port `3000` by default. The frontend Vite server proxies `/api` requests to
+`http://localhost:3000`.
 
-For more detail, see the [frontend README](./frontend/README.md) and [backend README](./backend/README.md).
+## Verification commands
 
-## Getting started
+```text
+npm run typecheck --workspace shared
+npm run typecheck --workspace backend
+npm run typecheck --workspace frontend
+npm run test --workspace backend
+npm run build --workspace shared
+npm run build --workspace backend
+npm run build --workspace frontend
+```
 
-You will need Node.js 24 LTS and npm.
+## Documentation
 
-This repository is currently an early scaffold and is not runnable yet. The npm workspace configuration, dependencies, and development scripts still need to be added. Once those are in place, this section will include verified instructions for installing dependencies, starting the application, and running its tests.
-
-## Project status
-
-**Early development.** Features and setup instructions may change as the project takes shape.
+- [Backend documentation](./backend/README.md)
+- [Frontend documentation](./frontend/README.md)
+- [Shared package documentation](./shared/README.md)
+- [Architecture](./docs/architecture.md)
+- [API documentation](./docs/api.md)
+- [Testing](./docs/testing.md)

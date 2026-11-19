@@ -15,9 +15,7 @@ export default function App() {
       })
       .catch((reason: unknown) => {
         if (active) {
-          setError(
-            reason instanceof Error ? reason.message : "An unexpected error occurred.",
-          );
+          setError(reason instanceof Error ? reason.message : "An unexpected error occurred.");
         }
       });
 
