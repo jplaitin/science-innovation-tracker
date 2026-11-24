@@ -9,7 +9,8 @@ viewing an individual project at `/projects/:id`.
 - `src/main.tsx` creates the React root and renders `App` in `StrictMode`.
 - `src/App.tsx` resolves the current URL, loads project data, and renders loading, error, not-found,
   list, or detail content.
-- `src/api/projects.ts` contains the API functions for fetching the project list and a project by ID.
+- `src/api/projects.ts` contains the API functions for fetching the project list and a project by
+  ID.
 - `src/components/ProjectList.tsx` renders the project list and its empty state.
 - `src/components/ProjectListItem.tsx` renders a project summary with a link to its detail page.
 - `src/components/ProjectDetails.tsx` renders an individual project's details.
@@ -25,8 +26,8 @@ viewing an individual project at `/projects/:id`.
   `projectSchema`, and returns `null` when the API responds with `404`. Other unsuccessful responses
   throw an error containing the HTTP status.
 
-Both functions use the shared schema package to keep frontend data aligned with the backend.
-The frontend also uses the shared `Project` type.
+Both functions use the shared schema package to keep frontend data aligned with the backend. The
+frontend also uses the shared `Project` type.
 
 ## UI states and navigation
 

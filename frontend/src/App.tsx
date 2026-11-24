@@ -4,10 +4,7 @@ import { fetchProjectById, fetchProjects } from "./api/projects";
 import { ProjectDetails } from "./components/ProjectDetails";
 import { ProjectList } from "./components/ProjectList";
 
-type Route =
-  | { type: "list" }
-  | { type: "project"; id: string }
-  | { type: "not-found" };
+type Route = { type: "list" } | { type: "project"; id: string } | { type: "not-found" };
 
 type PageState =
   | { type: "loading" }
@@ -48,8 +45,8 @@ export default function App() {
     } else {
       const load = projectId
         ? fetchProjectById(projectId).then((project) =>
-          project ? ({ type: "project", project } as const) : ({ type: "not-found" } as const),
-        )
+            project ? ({ type: "project", project } as const) : ({ type: "not-found" } as const),
+          )
         : fetchProjects().then((projects) => ({ type: "list", projects }) as const);
 
       load
@@ -60,8 +57,7 @@ export default function App() {
           if (active) {
             setState({
               type: "error",
-              message:
-                reason instanceof Error ? reason.message : "An unexpected error occurred.",
+              message: reason instanceof Error ? reason.message : "An unexpected error occurred.",
             });
           }
         });

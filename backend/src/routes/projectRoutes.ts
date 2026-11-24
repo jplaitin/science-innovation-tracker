@@ -1,8 +1,5 @@
 import { Router } from "express";
-import {
-  getProjectById,
-  listProjects,
-} from "../repositories/projectRepository.js";
+import { getProjectById, listProjects } from "../repositories/projectRepository.js";
 
 export const projectRoutes = Router();
 

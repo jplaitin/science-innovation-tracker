@@ -13,7 +13,7 @@ export async function fetchProjects() {
 
 export async function fetchProjectById(id: string) {
   const response = await fetch(`/api/projects/${encodeURIComponent(id)}`);
-  
+
   if (response.status === 404) {
     return null;
   } else if (!response.ok) {
@@ -22,4 +22,4 @@ export async function fetchProjectById(id: string) {
 
   const body: unknown = await response.json();
   return projectSchema.parse(body);
-} 
+}
