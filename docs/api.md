@@ -1,6 +1,6 @@
 # API
 
-The backend Express application exposes one implemented API endpoint.
+The backend Express application exposes two implemented API endpoints.
 
 ## Projects
 
@@ -30,6 +30,24 @@ Example shape:
 ]
 ```
 
+### `GET /api/projects/:id`
+
+Returns the project matching the supplied ID.
+
+**Successful response**
+
+- Status: `200 OK`
+- Content: A project object matching the shared `projectSchema`.
+
+**Not-found response**
+
+- Status: `404 Not Found`
+- Content: JSON error object
+
+```json
+{ "error": "Project not found" }
+```
+
 The project shape is defined by the shared `projectSchema`. Fields include `id`, `title`, `summary`,
 `category`, `status`, `leadOrganization`, `createdAt`, and `updatedAt`.
 
@@ -40,6 +58,5 @@ The server reads `PORT` from the environment and defaults to `3000`. The backend
 
 ## Limitations
 
-The endpoint does not accept query parameters or mutation requests and does not use pagination or
-filtering. There is no database; project data is held in memory and resets when the server restarts.
-There are no custom error response formatters or API authentication requirements.
+These endpoints do not support mutation requests, pagination, or filtering. There is no database;
+project data is held in memory and resets when the server restarts. The API has no authentication.

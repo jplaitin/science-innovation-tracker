@@ -21,3 +21,18 @@ describe("GET /api/projects", () => {
     expect(response.body).toEqual([testProject]);
   });
 });
+
+describe("GET /api/projects/:id", () => {
+  it("returns the project with the specified ID", async () => {
+    const response = await request(app).get(`/api/projects/${testProject.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(testProject);
+  });
+  
+  it("returns a 404 error for a non-existent project ID", async () => {
+    const response = await request(app).get("/api/projects/non-existent-id");
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "Project not found" });
+  });
+});

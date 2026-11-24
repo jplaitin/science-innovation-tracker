@@ -16,3 +16,7 @@ const projects: Project[] = [
 export function listProjects(): Project[] {
   return projects;
 }
+
+export function getProjectById(id: string): Project | undefined {
+  return projects.find((project) => project.id === id);
+}
