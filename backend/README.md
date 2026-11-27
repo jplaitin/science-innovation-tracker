@@ -1,48 +1,48 @@
 # Backend
 
-The backend is an Express 5 application written in TypeScript. It exposes project data over HTTP and
-is started independently from the frontend.
+The backend is an Express 5 API written in TypeScript. It serves science news and a separate
+in-memory project demo.
+
+## Local development configuration
+
+The backend development script loads `../.env` from the backend workspace directory. If you do not
+already have a root `.env`, create one from `.env.example` at the repository root:
+
+```powershell
+if (-not (Test-Path .env)) {
+  Copy-Item .env.example .env
+}
+```
+
+The backend reads `PORT` from the environment. It defaults to `3000` when `PORT` is unset, and
+rejects values that are not integers from `1` to `65535`.
+
+In production, the host should provide `PORT`. `API_PROXY_TARGET` is for the Vite development
+proxy; it is not read by the backend. Production hosting should route `/api` requests to the
+backend.
 
 ## Application structure
 
-- `src/app.ts` creates the Express application, installs JSON body parsing, and mounts project
-  routes at `/api/projects`.
-- `src/server.ts` reads `PORT` and starts the HTTP listener.
-- `src/routes/` contains Express route definitions.
-- `src/repositories/` contains data access functions.
-- `src/controllers/` and `src/services/` are currently placeholders reserved for later organization.
-- `tests/` contains backend integration tests.
+- `src/app.ts` creates the Express application, installs JSON body parsing, and mounts the news and
+  project routes.
+- `src/server.ts` starts the HTTP listener using the validated port from `src/config/env.ts`.
+- `src/config/env.ts` reads and validates `PORT`.
+- `src/routes/` contains the Express route definitions.
+- `src/services/newsService.ts` retrieves and validates stories from the Algolia HN Search API.
+- `src/repositories/projectRepository.ts` contains the in-memory project demo data.
+- `tests/` contains backend service and route tests.
 
-The current route module delegates directly to the repository; there is no controller or service
-layer in the implemented request path.
+There is no controller layer in the current request paths.
 
-## Routes and repository
+## API routes
 
-`projectRoutes.ts` registers `GET /` on the mounted project router. Because the router is mounted at
-`/api/projects`, the full endpoint is:
+- `GET /api/news` returns science-focused Hacker News stories. If the news provider is unavailable,
+  the API returns `502` with `{ "error": "News provider unavailable" }`.
+- `GET /api/projects` returns the complete in-memory project array.
+- `GET /api/projects/:id` returns a project or `404` with `{ "error": "Project not found" }`.
 
-- `GET /api/projects` — returns the complete project array with HTTP 200
-
-The route does not accept query parameters, mutation bodies, or IDs. The `projectRepository.ts`
-module contains a private module-level array of `Project` values. `listProjects()` returns that
-array and is currently the only repository operation.
-
-### In-memory data limitation
-
-The repository does not use a database or external service. Its sample record is stored in process
-memory and is lost when the backend restarts. There is no create, update, delete, search, filtering,
-or persistence behavior.
-
-## API behavior and configuration
-
-- The application uses `express.json()` to parse JSON request bodies.
-- Successful project responses use a JSON array.
-- Project shape validation is supplied by the shared Zod `projectSchema`.
-- The server uses `PORT` when provided, otherwise port `3000`.
-- The listening message reports the configured port.
-
-There are no custom API middleware or error response formatters. Express supplies standard handling
-for unknown routes and framework-level JSON or HTTP errors.
+Project data is not persisted and resets when the backend restarts. The news endpoint depends on the
+external Algolia API; routine tests mock or control that dependency.
 
 ## Package scripts
 
@@ -55,10 +55,11 @@ npm run typecheck --workspace backend
 npm run test --workspace backend
 ```
 
-- `dev` runs `src/server.ts` through `tsx watch`.
+- `dev` loads the root `.env` with Node's `--env-file` option and starts `src/server.ts` in watch
+  mode through the `tsx` import hook.
 - `build` compiles `src/**/*.ts` into `backend/dist`.
 - `typecheck` checks backend TypeScript without emitting output.
-- `test` runs the Vitest tests once.
+- `test` runs the backend Vitest tests once.
 
-From the backend directory, the equivalent scripts are available as `npm run dev`, `npm run build`,
+From the backend directory, the equivalent commands are `npm run dev`, `npm run build`,
 `npm run typecheck`, and `npm run test`.

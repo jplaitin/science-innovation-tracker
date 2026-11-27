@@ -10,35 +10,61 @@ placeholder file.
 ## Existing backend behavior
 
 The backend route tests import the Express application and use Supertest without starting the HTTP
-listener. They verify:
+listener.
+
+### Project routes
+
+The project route tests verify:
 
 - `GET /api/projects` returns `200` and the configured demo project in a JSON array.
 - `GET /api/projects/:id` returns `200` and the project matching the requested ID.
 - `GET /api/projects/:id` returns `404` and `{ "error": "Project not found" }` for an unknown ID.
 
-The tests cover API routing through the in-memory project repository.
+### News service
+
+The news service tests verify:
+
+- Multiple science-query results are mapped into news items.
+- Stories without article URLs are skipped.
+- Duplicate stories are removed.
+- Results are sorted from newest to oldest.
+- Invalid provider response structures are rejected.
+- Unsuccessful provider HTTP responses are converted to `NewsProviderError`.
+- Network failures are converted to `NewsProviderError`.
+
+### News routes
+
+The news route tests verify:
+
+- `GET /api/news` returns `200` with a validated news-item array.
+- News provider failures return `502` with
+  `{ "error": "News provider unavailable" }`.
 
 ## Verification commands
 
 Run from the repository root:
 
 ```text
-npm run test --workspace backend
-npm run typecheck --workspace shared
-npm run typecheck --workspace backend
-npm run typecheck --workspace frontend
-npm run build --workspace shared
-npm run build --workspace backend
-npm run build --workspace frontend
+npm test
+npm run typecheck
+npm run build
+npm run verify
+npm run format:check
 ```
 
-The backend test command is `npm run test --workspace backend`. No frontend test script currently
-exists.
+`npm run verify` runs the build, type-check, and backend test commands. It does not currently run
+the formatting check or linting.
 
-## Test conventions
+## Linting status
 
-- Use Vitest `describe`, `it`, and `expect` APIs.
-- Use Supertest to request the Express `app` directly.
-- Keep test fixtures close to the behavior they verify.
-- Assert the HTTP status and response body for API route tests.
-- Add tests alongside backend behavior in `backend/tests/`.
+Linting is not currently configured: there is no ESLint configuration, lint script, or installed
+ESLint toolchain.
+
+An attempt to install `typescript-eslint@8.74.0` was rejected by npm because its TypeScript peer
+dependency range is `>=4.8.4 <6.1.0`, while this project uses TypeScript `7.0.2`. TypeScript 7 is
+outside the versions supported by typescript-eslint, as documented in its
+[dependency version policy](https://typescript-eslint.io/users/dependency-versions/).
+
+Do not bypass this conflict with `--force` or `--legacy-peer-deps`; that would install an
+unsupported combination. Revisit ESLint when typescript-eslint supports the project's TypeScript
+version, or after selecting and verifying a compatible alternative.

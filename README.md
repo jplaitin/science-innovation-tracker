@@ -23,11 +23,19 @@ The project demo is not persisted: its in-memory data resets when the backend re
 
 ## Run locally
 
-Use Node.js 24. Install dependencies from the repository root:
+Use Node.js 24. From the repository root, create a local `.env` from the sample if you do not
+already have one, then install dependencies:
 
 ```powershell
+if (-not (Test-Path .env)) {
+  Copy-Item .env.example .env
+}
 npm install
 ```
+
+The root `.env` sets `PORT` for the backend and `API_PROXY_TARGET` for Vite's local development
+proxy. `.env` is ignored by Git; keep local values there and commit changes to `.env.example`
+instead.
 
 In separate terminals, start the backend and frontend:
 
@@ -39,4 +47,20 @@ npm run dev --workspace backend
 npm run dev --workspace frontend
 ```
 
-The frontend development server proxies `/api` requests to the backend on port `3000`.
+Vite forwards local `/api` requests to `API_PROXY_TARGET` (by default, `http://localhost:3000`).
+The frontend sends relative requests such as `/api/news`; in production, configure the hosting
+environment to route `/api` requests to the backend. `API_PROXY_TARGET` is only for local Vite
+development.
+
+## Checks
+
+Run the repository verification and formatting checks from the root:
+
+```powershell
+npm run verify
+npm run format:check
+```
+
+`npm run verify` runs builds, type-checking, and backend tests. Formatting is checked separately.
+Linting is not currently configured because the available `typescript-eslint` version does not
+support this project's TypeScript 7 version. See [docs/testing.md](./docs/testing.md) for details.
