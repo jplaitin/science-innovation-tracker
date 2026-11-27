@@ -1,24 +1,42 @@
-Science & Innovation Tracker is intended to help users discover and read existing, published news
-about new science discoveries. It is a read-only news feed, not a tool for creating or publishing
-news articles.
+# Science & Innovation Tracker
 
-## Current implementation
+Science & Innovation Tracker is a read-only feed for discovering published stories about science
+and innovation. Stories are retrieved from Hacker News submissions through Algolia's HN Search
+API. The feed links to the original article and the Hacker News discussion.
 
-The app is an early scaffold: it has a project list and detail view backed by an in-memory demo
-project. That placeholder is not a real news article, and the feed of existing science news has not
-yet been implemented.
+## Current features
 
-## Implemented features
+- `GET /api/news` retrieves science-focused Hacker News stories, removes duplicate stories, and
+  returns the newest first.
+- The frontend displays article links and Hacker News discussion links.
+- `GET /api/projects` and `GET /api/projects/:id` provide a separate project demo backed by
+  in-memory data.
+- Shared Zod schemas define and validate project and news-item data.
 
-- Express endpoints at `GET /api/projects` and `GET /api/projects/:id`
-- Shared Zod schema for validating project records
-- In-memory repository with one placeholder demo project
-- React list and detail views, including loading, error, empty-list, and not-found states
-- Backend route tests for listing and fetching projects
-- Vite development proxy from `/api` to the backend
+## News source and limitations
 
-## Not yet implemented
+Hacker News is a community-submitted source, not a scientific fact-checking service. Algolia's
+search results can be noisy or incomplete, and the external API's availability is not guaranteed.
+Stories are read-only; users cannot create or publish news through this app.
 
-- A feed of existing published science-discovery news
-- News-source selection or article ingestion
-- News-item data and source-link display
+The project demo is not persisted: its in-memory data resets when the backend restarts.
+
+## Run locally
+
+Use Node.js 24. Install dependencies from the repository root:
+
+```powershell
+npm install
+```
+
+In separate terminals, start the backend and frontend:
+
+```powershell
+npm run dev --workspace backend
+```
+
+```powershell
+npm run dev --workspace frontend
+```
+
+The frontend development server proxies `/api` requests to the backend on port `3000`.

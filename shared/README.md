@@ -1,47 +1,29 @@
 # Shared package
 
-The `@science-innovation-tracker/shared` workspace provides Zod schemas and TypeScript types used by
-both applications.
+The `@science-innovation-tracker/shared` workspace provides Zod schemas and inferred
+TypeScript types shared by the frontend and backend.
 
-## Schemas and types
+## Schemas
 
-`src/schemas/project.ts` exports:
+- `projectSchema` validates project records.
+- `newsItemSchema` validates news items with an ID, title, article URL, discussion URL,
+  and publication timestamp.
 
-- `projectCategorySchema` — one of `climate`, `energy`, `health`, `space`, `materials`, or `other`
-- `projectStatusSchema` — one of `proposed`, `active`, or `completed`
-- `projectSchema` — validates project IDs, titles, summaries, categories, statuses, organizations,
-  and ISO creation/update timestamps
-- `Project` — the inferred TypeScript type for a validated project
+Types `Project` and `NewsItem` are inferred from their schemas. The package exports both
+schemas and types through `src/index.ts`.
 
-The package root exports all three schemas and the `Project` type through `src/index.ts`.
+## Usage
 
-## Package exports
+Import schemas and types from `@science-innovation-tracker/shared`. Use the schemas to
+validate data at API boundaries.
 
-The package is an ES module. Its manifest defines:
+## Scripts
 
-- `main`: `./dist/index.js`
-- `types`: `./dist/index.d.ts`
-- Package export `.` for the built JavaScript and declaration files
-
-Run the package build before applications consume a fresh `dist` output.
-
-## Frontend and backend usage
-
-The frontend imports `projectSchema` to validate the project array returned by `fetchProjects()`. It
-also imports `Project` as a type for React state.
-
-The backend imports `Project` as a type for the in-memory repository array.
-
-Both workspaces depend on `@science-innovation-tracker/shared` in their package manifests and import
-the package through its package export.
-
-## Package scripts
-
-Run these commands from the repository root:
+Run from the repository root:
 
 ```text
-npm run build --workspace shared
 npm run typecheck --workspace shared
+npm run build --workspace shared
 ```
 
 - `build` compiles `src/**/*.ts` to `shared/dist` and emits declarations.

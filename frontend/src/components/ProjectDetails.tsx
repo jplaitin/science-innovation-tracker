@@ -12,7 +12,7 @@ export function ProjectDetails({ project }: ProjectDetailsProps) {
       <p>Category: {project.category}</p>
       <p>Status: {project.status}</p>
       <p>Lead organization: {project.leadOrganization}</p>
-      <a href="/">Back to projects</a>
+      <a href="/projects">Back to projects</a>
     </article>
   );
 }
