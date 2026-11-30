@@ -6,9 +6,9 @@ The backend exposes a read-only news feed and project demo endpoints.
 
 ### `GET /api/news`
 
-Returns science-focused Hacker News stories retrieved through the Algolia HN Search API. The
-backend searches its configured topics, requests stories only, deduplicates results, and sorts
-them newest first. The endpoint does not accept query parameters.
+Returns science-focused Hacker News stories retrieved through the Algolia HN Search API. The backend
+searches its configured topics, requests stories only, deduplicates results, and sorts them newest
+first. The endpoint does not accept query parameters.
 
 **Successful response**
 
@@ -46,11 +46,11 @@ Example:
 { "error": "News provider unavailable" }
 ```
 
-The backend returns this when an Algolia request fails, times out, or returns data that cannot
-be validated and mapped. The endpoint does not substitute demo data.
+The backend returns this when an Algolia request fails, times out, or returns data that cannot be
+validated and mapped. The endpoint does not substitute demo data.
 
-Hacker News is community-submitted and is not a scientific fact-checking service. Search results
-may be noisy or incomplete, and the external API's availability is not guaranteed.
+Hacker News is community-submitted and is not a scientific fact-checking service. Search results may
+be noisy or incomplete, and the external API's availability is not guaranteed.
 
 ## Projects
 

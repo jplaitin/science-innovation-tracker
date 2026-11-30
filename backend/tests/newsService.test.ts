@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  fetchScienceNews,
-  NewsProviderError,
-} from "../src/services/newsService.js";
+import { fetchScienceNews, NewsProviderError } from "../src/services/newsService.js";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -88,18 +85,14 @@ describe("fetchScienceNews", () => {
   });
 
   it("rejects an unsuccessful provider HTTP response", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.resolve(new Response(null, { status: 503 })),
-    );
+    const fetchMock = vi.fn(() => Promise.resolve(new Response(null, { status: 503 })));
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(fetchScienceNews()).rejects.toBeInstanceOf(NewsProviderError);
   });
 
   it("rejects a network failure", async () => {
-    const fetchMock = vi.fn(() =>
-      Promise.reject(new Error("Network unavailable")),
-    );
+    const fetchMock = vi.fn(() => Promise.reject(new Error("Network unavailable")));
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(fetchScienceNews()).rejects.toBeInstanceOf(NewsProviderError);

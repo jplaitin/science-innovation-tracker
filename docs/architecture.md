@@ -29,8 +29,8 @@ error and `GET /api/news` returns `502 Bad Gateway`. The backend does not silent
 placeholder data.
 
 Hacker News is community-submitted and is not a scientific fact-checking service. Algolia's
-availability is not guaranteed, so the provider logic is kept in a backend service rather than
-the route.
+availability is not guaranteed, so the provider logic is kept in a backend service rather than the
+route.
 
 ## Project demo request flow
 
@@ -46,14 +46,14 @@ React App
 ```
 
 The project list remains available at `/projects`; individual demo records are available at
-`/projects/:id`. Project data is a placeholder held in process memory and is lost when the
-backend restarts.
+`/projects/:id`. Project data is a placeholder held in process memory and is lost when the backend
+restarts.
 
 ## Backend
 
-`src/app.ts` creates the Express application, enables JSON body parsing, and mounts `newsRoutes`
-at `/api/news` and `projectRoutes` at `/api/projects`. `src/server.ts` starts the listener and
-controls the port.
+`src/app.ts` creates the Express application, enables JSON body parsing, and mounts `newsRoutes` at
+`/api/news` and `projectRoutes` at `/api/projects`. `src/server.ts` starts the listener and controls
+the port.
 
 `newsRoutes` delegates to `newsService`, which owns the Algolia integration and provider-response
 validation. `projectRoutes` delegates directly to the in-memory project repository.
@@ -61,11 +61,11 @@ validation. `projectRoutes` delegates directly to the in-memory project reposito
 ## Frontend
 
 `src/main.tsx` mounts `src/App.tsx`. The app owns loading, error, and empty-state UI behavior.
-`src/api/news.ts` fetches the news endpoint; `src/api/projects.ts` contains project API calls.
-Vite proxies relative `/api` requests to Express on port `3000` during development.
+`src/api/news.ts` fetches the news endpoint; `src/api/projects.ts` contains project API calls. Vite
+proxies relative `/api` requests to Express on port `3000` during development.
 
 ## Shared package
 
-The shared workspace provides the Zod `newsItemSchema` and `projectSchema`, with inferred
-`NewsItem` and `Project` types. The backend uses the news schema when mapping provider data, and
-the frontend uses it to validate API responses.
+The shared workspace provides the Zod `newsItemSchema` and `projectSchema`, with inferred `NewsItem`
+and `Project` types. The backend uses the news schema when mapping provider data, and the frontend
+uses it to validate API responses.

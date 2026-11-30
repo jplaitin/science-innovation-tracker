@@ -7,10 +7,7 @@ import { ProjectDetails } from "./components/ProjectDetails";
 import { ProjectList } from "./components/ProjectList";
 
 type Route =
-  | { type: "news" }
-  | { type: "projects" }
-  | { type: "project"; id: string }
-  | { type: "not-found" };
+  { type: "news" } | { type: "projects" } | { type: "project"; id: string } | { type: "not-found" };
 
 type PageState =
   | { type: "loading" }
@@ -60,7 +57,9 @@ export default function App() {
           : route.type === "projects"
             ? fetchProjects().then((projects) => ({ type: "projects", projects }) as const)
             : fetchProjectById(route.id).then((project) =>
-                project ? ({ type: "project", project } as const) : ({ type: "not-found" } as const),
+                project
+                  ? ({ type: "project", project } as const)
+                  : ({ type: "not-found" } as const),
               );
 
       load
@@ -71,8 +70,7 @@ export default function App() {
           if (active) {
             setState({
               type: "error",
-              message:
-                reason instanceof Error ? reason.message : "An unexpected error occurred.",
+              message: reason instanceof Error ? reason.message : "An unexpected error occurred.",
             });
           }
         });
@@ -87,7 +85,8 @@ export default function App() {
     <main>
       <h1>Science &amp; Innovation Tracker</h1>
       <nav aria-label="Primary">
-        <a href="/">Science news</a>{" | "}
+        <a href="/">Science news</a>
+        {" | "}
         <a href="/projects">Project demo</a>
       </nav>
 

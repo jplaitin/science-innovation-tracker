@@ -1,8 +1,5 @@
 import { Router } from "express";
-import {
-  fetchScienceNews,
-  NewsProviderError,
-} from "../services/newsService.js";
+import { fetchScienceNews, NewsProviderError } from "../services/newsService.js";
 
 export const newsRoutes = Router();
 

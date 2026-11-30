@@ -17,9 +17,8 @@ if (-not (Test-Path .env)) {
 The backend reads `PORT` from the environment. It defaults to `3000` when `PORT` is unset, and
 rejects values that are not integers from `1` to `65535`.
 
-In production, the host should provide `PORT`. `API_PROXY_TARGET` is for the Vite development
-proxy; it is not read by the backend. Production hosting should route `/api` requests to the
-backend.
+In production, the host should provide `PORT`. `API_PROXY_TARGET` is for the Vite development proxy;
+it is not read by the backend. Production hosting should route `/api` requests to the backend.
 
 ## Application structure
 

@@ -1,7 +1,7 @@
 # Frontend
 
-The frontend is a React 19 application built with Vite. It shows science news at `/` and provides
-a separate project demo at `/projects` and `/projects/:id`.
+The frontend is a React 19 application built with Vite. It shows science news at `/` and provides a
+separate project demo at `/projects` and `/projects/:id`.
 
 ## Local development configuration
 

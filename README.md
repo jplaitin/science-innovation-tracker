@@ -1,8 +1,8 @@
 # Science & Innovation Tracker
 
-Science & Innovation Tracker is a read-only feed for discovering published stories about science
-and innovation. Stories are retrieved from Hacker News submissions through Algolia's HN Search
-API. The feed links to the original article and the Hacker News discussion.
+Science & Innovation Tracker is a read-only feed for discovering published stories about science and
+innovation. Stories are retrieved from Hacker News submissions through Algolia's HN Search API. The
+feed links to the original article and the Hacker News discussion.
 
 ## Current features
 
@@ -47,8 +47,8 @@ npm run dev --workspace backend
 npm run dev --workspace frontend
 ```
 
-Vite forwards local `/api` requests to `API_PROXY_TARGET` (by default, `http://localhost:3000`).
-The frontend sends relative requests such as `/api/news`; in production, configure the hosting
+Vite forwards local `/api` requests to `API_PROXY_TARGET` (by default, `http://localhost:3000`). The
+frontend sends relative requests such as `/api/news`; in production, configure the hosting
 environment to route `/api` requests to the backend. `API_PROXY_TARGET` is only for local Vite
 development.
 

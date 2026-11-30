@@ -1,11 +1,7 @@
-import {
-  newsItemSchema,
-  type NewsItem,
-} from "@science-innovation-tracker/shared";
+import { newsItemSchema, type NewsItem } from "@science-innovation-tracker/shared";
 import { z } from "zod";
 
-const ALGOLIA_ENDPOINT =
-  "https://hn.algolia.com/api/v1/search_by_date";
+const ALGOLIA_ENDPOINT = "https://hn.algolia.com/api/v1/search_by_date";
 const SEARCH_TERMS = [
   "climate science",
   "genomics",
@@ -49,15 +45,11 @@ async function fetchStories(query: string): Promise<AlgoliaHit[]> {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
-    throw new NewsProviderError(
-      `Algolia request failed or timed out for query "${query}".`,
-    );
+    throw new NewsProviderError(`Algolia request failed or timed out for query "${query}".`);
   }
 
   if (!response.ok) {
-    throw new NewsProviderError(
-      `Algolia returned HTTP ${response.status} for query "${query}".`,
-    );
+    throw new NewsProviderError(`Algolia returned HTTP ${response.status} for query "${query}".`);
   }
 
   let body: unknown;
@@ -65,17 +57,13 @@ async function fetchStories(query: string): Promise<AlgoliaHit[]> {
   try {
     body = await response.json();
   } catch {
-    throw new NewsProviderError(
-      `Algolia returned invalid JSON for query "${query}".`,
-    );
+    throw new NewsProviderError(`Algolia returned invalid JSON for query "${query}".`);
   }
 
   const result = algoliaResponseSchema.safeParse(body);
 
   if (!result.success) {
-    throw new NewsProviderError(
-      `Algolia returned an invalid response for query "${query}".`,
-    );
+    throw new NewsProviderError(`Algolia returned an invalid response for query "${query}".`);
   }
 
   return result.data.hits;
@@ -100,9 +88,7 @@ function mapHit(hit: AlgoliaHit): NewsItem | null {
   });
 
   if (!result.success) {
-    throw new NewsProviderError(
-      `Algolia returned an invalid story with ID "${hit.objectID}".`,
-    );
+    throw new NewsProviderError(`Algolia returned an invalid story with ID "${hit.objectID}".`);
   }
 
   return result.data;
@@ -121,7 +107,6 @@ export async function fetchScienceNews(): Promise<NewsItem[]> {
   }
 
   return [...itemsById.values()].sort(
-    (a, b) =>
-      Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
   );
 }

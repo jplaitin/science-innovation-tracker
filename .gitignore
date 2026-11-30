@@ -6,6 +6,7 @@
 node_modules/
 dist/
 coverage/
+/frontend/test-results/
 *.tsbuildinfo
 
 # Local environment files and secrets

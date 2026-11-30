@@ -1,21 +1,21 @@
 # Shared package
 
-The `@science-innovation-tracker/shared` workspace provides Zod schemas and inferred
-TypeScript types shared by the frontend and backend.
+The `@science-innovation-tracker/shared` workspace provides Zod schemas and inferred TypeScript
+types shared by the frontend and backend.
 
 ## Schemas
 
 - `projectSchema` validates project records.
-- `newsItemSchema` validates news items with an ID, title, article URL, discussion URL,
-  and publication timestamp.
+- `newsItemSchema` validates news items with an ID, title, article URL, discussion URL, and
+  publication timestamp.
 
-Types `Project` and `NewsItem` are inferred from their schemas. The package exports both
-schemas and types through `src/index.ts`.
+Types `Project` and `NewsItem` are inferred from their schemas. The package exports both schemas and
+types through `src/index.ts`.
 
 ## Usage
 
-Import schemas and types from `@science-innovation-tracker/shared`. Use the schemas to
-validate data at API boundaries.
+Import schemas and types from `@science-innovation-tracker/shared`. Use the schemas to validate data
+at API boundaries.
 
 ## Scripts
 

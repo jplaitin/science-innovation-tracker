@@ -2,25 +2,17 @@
 
 ## Framework and location
 
-Backend tests use Vitest and Supertest. Test files are located in `backend/tests/`.
+Backend and frontend tests use Vitest. Backend route tests use Supertest. Frontend component and
+page tests use React Testing Library with jsdom. The browser smoke test uses Playwright with
+Chromium.
 
-The frontend does not currently have tests. The `frontend/tests/` directory contains only a
-placeholder file.
+- Backend tests: `backend/tests/`
+- Frontend tests: `frontend/tests/`
+- Browser tests: `frontend/browser-tests/`
 
-## Existing backend behavior
+## Backend tests
 
-The backend route tests import the Express application and use Supertest without starting the HTTP
-listener.
-
-### Project routes
-
-The project route tests verify:
-
-- `GET /api/projects` returns `200` and the configured demo project in a JSON array.
-- `GET /api/projects/:id` returns `200` and the project matching the requested ID.
-- `GET /api/projects/:id` returns `404` and `{ "error": "Project not found" }` for an unknown ID.
-
-### News service
+### Unit tests — news service
 
 The news service tests verify:
 
@@ -29,31 +21,45 @@ The news service tests verify:
 - Duplicate stories are removed.
 - Results are sorted from newest to oldest.
 - Invalid provider response structures are rejected.
-- Unsuccessful provider HTTP responses are converted to `NewsProviderError`.
-- Network failures are converted to `NewsProviderError`.
+- Unsuccessful provider HTTP responses and network failures are converted to `NewsProviderError`.
 
-### News routes
+These tests do not depend on the live news provider.
 
-The news route tests verify:
+### Integration tests — API routes
+
+Route tests import the Express application and use Supertest without starting the HTTP listener.
+
+Project route tests verify:
+
+- `GET /api/projects` returns `200` and the configured demo project in a JSON array.
+- `GET /api/projects/:id` returns `200` and the matching project.
+- `GET /api/projects/:id` returns `404` and `{ "error": "Project not found" }` for an unknown ID.
+
+News route tests verify:
 
 - `GET /api/news` returns `200` with a validated news-item array.
-- News provider failures return `502` with
-  `{ "error": "News provider unavailable" }`.
+- News provider failures return `502` with `{ "error": "News provider unavailable" }`.
 
-## Verification commands
+## Frontend tests
 
-Run from the repository root:
+Frontend component and page tests run in jsdom; they do not launch a browser or make real API
+requests.
+
+- The smoke test confirms a React component can render in the test environment.
+- `NewsFeed` tests check the empty state and verify article and discussion links.
+- `App` tests check the loading state and the error state when fetching news fails.
+
+## Browser tests
+
+The Playwright smoke test opens the app in Chromium and verifies that a story and its article and
+discussion links appear. It intercepts `/api/news` with a controlled response, so it checks the
+browser-based frontend flow without depending on the backend or live news provider.
+
+Install the browser once with:
 
 ```text
-npm test
-npm run typecheck
-npm run build
-npm run verify
-npm run format:check
+npx playwright install chromium
 ```
-
-`npm run verify` runs the build, type-check, and backend test commands. It does not currently run
-the formatting check or linting.
 
 ## Linting status
 

@@ -1,9 +1,6 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  newsItemSchema,
-  type NewsItem,
-} from "@science-innovation-tracker/shared";
+import { newsItemSchema, type NewsItem } from "@science-innovation-tracker/shared";
 import { NewsProviderError } from "../src/services/newsService.js";
 import { app } from "../src/app.js";
 
@@ -40,9 +37,7 @@ describe("GET /api/news", () => {
   });
 
   it("returns 502 when the news provider fails", async () => {
-    fetchScienceNews.mockRejectedValue(
-      new NewsProviderError("Algolia is unavailable."),
-    );
+    fetchScienceNews.mockRejectedValue(new NewsProviderError("Algolia is unavailable."));
 
     const response = await request(app).get("/api/news");
 
