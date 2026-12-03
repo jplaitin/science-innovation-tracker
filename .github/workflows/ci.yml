@@ -30,10 +30,22 @@ jobs:
 
       - run: npm run verify
 
-      - name: Install Playwright Chromium
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright system dependencies
         run:
-          npm exec --workspace=@science-innovation-tracker/frontend -- playwright install
-          --with-deps chromium
+          npm exec --workspace=@science-innovation-tracker/frontend -- playwright install-deps
+          chromium
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run:
+          npm exec --workspace=@science-innovation-tracker/frontend -- playwright install chromium
 
       - name: Run browser smoke test
         run: npm run test:e2e --workspace @science-innovation-tracker/frontend
