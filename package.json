@@ -20,7 +20,7 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,md,yml,yaml,html,css}": "prettier --check"
+    "*.{js,jsx,ts,tsx,json,md,yml,yaml,html,css}": "prettier --write"
   },
   "devDependencies": {
     "husky": "^9.1.7",
