@@ -47,7 +47,8 @@ requests.
 
 - `NewsFeed` tests check the empty state and verify article and discussion links.
 - `App` tests check the loading state, successful fetched-news state, and error state.
-- `fetchNews` tests verify successful validated responses, HTTP error handling, and rejection of schema-invalid data using a mocked `fetch`.
+- `fetchNews` tests verify successful validated responses, HTTP error handling, and rejection of
+  schema-invalid data using a mocked `fetch`.
 
 ## Browser tests
 
@@ -62,6 +63,7 @@ npx playwright install chromium
 ```
 
 Run the browser smoke test with:
+
 ```text
 npm run test:e2e --workspace @science-innovation-tracker/frontend
 ```

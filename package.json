@@ -16,9 +16,15 @@
     "test": "npm run test --workspace @science-innovation-tracker/backend && npm run test --workspace @science-innovation-tracker/frontend",
     "verify": "npm run format:check && npm run build && npm run typecheck && npm test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,md,yml,yaml,html,css}": "prettier --check"
   },
   "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "typescript": "^7.0.2"
   },
