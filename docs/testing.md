@@ -45,9 +45,9 @@ News route tests verify:
 Frontend component and page tests run in jsdom; they do not launch a browser or make real API
 requests.
 
-- The smoke test confirms a React component can render in the test environment.
 - `NewsFeed` tests check the empty state and verify article and discussion links.
-- `App` tests check the loading state and the error state when fetching news fails.
+- `App` tests check the loading state, successful fetched-news state, and error state.
+- `fetchNews` tests verify successful validated responses, HTTP error handling, and rejection of schema-invalid data using a mocked `fetch`.
 
 ## Browser tests
 
@@ -59,6 +59,11 @@ Install the browser once with:
 
 ```text
 npx playwright install chromium
+```
+
+Run the browser smoke test with:
+```text
+npm run test:e2e --workspace @science-innovation-tracker/frontend
 ```
 
 ## Linting status
