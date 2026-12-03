@@ -3,11 +3,11 @@ name: CI
 on:
   push:
     branches:
-      - development
+      - develop
       - main
   pull_request:
     branches:
-      - development
+      - develop
       - main
 
 permissions:
