@@ -5,13 +5,34 @@ on:
     branches:
       - development
       - main
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base branch to compare against
+        required: true
+        type: string
+      head_ref:
+        description: Head branch to review
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   dependency-review:
+    name:
+      Dependency Review (${{ github.event_name == 'workflow_dispatch' && inputs.base_ref ||
+      github.event.pull_request.base.ref }} <- ${{ github.event_name == 'workflow_dispatch' &&
+      inputs.head_ref || github.event.pull_request.head.ref }})
     runs-on: ubuntu-latest
+    env:
+      BASE_REF:
+        ${{ github.event_name == 'workflow_dispatch' && inputs.base_ref ||
+        github.event.pull_request.base.ref }}
+      HEAD_REF:
+        ${{ github.event_name == 'workflow_dispatch' && inputs.head_ref ||
+        github.event.pull_request.head.ref }}
     steps:
       - uses: actions/checkout@v7
 
@@ -19,3 +40,5 @@ jobs:
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
+          base-ref: ${{ env.BASE_REF }}
+          head-ref: ${{ env.HEAD_REF }}
