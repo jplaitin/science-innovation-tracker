@@ -1,22 +1,20 @@
-FROM node:24-alpine AS dependencies
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
+COPY backend/package.json backend/package.json
 COPY shared/package.json shared/package.json
 
 RUN npm ci
 
-FROM dependencies AS build
-
 COPY tsconfig.base.json ./
-COPY shared shared
 COPY backend backend
-COPY frontend frontend
+COPY shared shared
 
-RUN npm run build
+RUN npm run build --workspace @science-innovation-tracker/shared \
+  && npm run build --workspace @science-innovation-tracker/backend
 
 FROM node:24-alpine AS runtime
 
@@ -26,15 +24,14 @@ ENV PORT=3000
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
+COPY backend/package.json backend/package.json
 COPY shared/package.json shared/package.json
 
 RUN npm ci --omit=dev --ignore-scripts
 
 COPY --from=build /app/shared/dist ./shared/dist
 COPY --from=build /app/backend/dist ./backend/dist
-COPY --from=build /app/frontend/dist ./frontend/dist
 
 RUN addgroup -S app && adduser -S app -G app
 USER app

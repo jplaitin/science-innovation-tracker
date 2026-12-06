@@ -50,17 +50,8 @@ await check("GET / serves the frontend", "/", async (response) => {
   }
 });
 
-await check("GET /healthz returns healthy JSON", "/healthz", async (response) => {
-  assertStatus(response, 200);
-
-  const health = await readJson(response);
-  if (health.status !== "ok") {
-    throw new Error(`Expected status 'ok'; got '${health.status}'.`);
-  }
-});
-
 await check(
-  "GET /api/projects returns a non-empty JSON array",
+  "GET /api/projects reaches the backend",
   "/api/projects",
   async (response) => {
     assertStatus(response, 200);

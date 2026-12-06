@@ -11,13 +11,11 @@ describe("GET /healthz", () => {
   });
 });
 
-describe("GET /", () => {
-  it("returns the built frontend HTML", async () => {
-    const response = await request(app).get("/").set("Accept", "text/html");
+describe("frontend routes", () => {
+  it("does not serve the frontend from the backend", async () => {
+    const response = await request(app).get("/");
 
-    expect(response.status).toBe(200);
-    expect(response.headers["content-type"]).toContain("text/html");
-    expect(response.text).toContain('<div id="root"></div>');
+    expect(response.status).toBe(404);
   });
 });
 
