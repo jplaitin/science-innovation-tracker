@@ -27,6 +27,9 @@ been applied.
 
 - When I ask to update a file, provide its complete proposed replacement in one fenced code block.
   Label the file path outside the block and say whether to replace the entire file.
+- If the replacement contains fenced code blocks, use an outer fence longer than any fence inside
+  the replacement (for example, four backticks around content that includes triple-backtick fences).
+  Keep the entire replacement in that one outer block so the copy control includes all of it.
 - For a new file, provide the exact path and complete contents in a copyable block. Do not create
   it.
 - Keep explanations outside code blocks. Never present partial content as a complete file.

@@ -54,13 +54,19 @@ development.
 
 ## Checks
 
-Run the repository verification and formatting checks from the root:
+Run the repository checks from the root:
 
 ```powershell
 npm run verify
-npm run format:check
+npm run format
 ```
 
-`npm run verify` runs builds, type-checking, and backend tests. Formatting is checked separately.
-Linting is not currently configured because the available `typescript-eslint` version does not
-support this project's TypeScript 7 version. See [docs/testing.md](./docs/testing.md) for details.
+`npm run verify` checks formatting, builds the workspaces, runs type-checking, and executes unit and
+integration tests. It also runs `npm run format:check` as part of formatting verification.
+
+Use `npm run format` to apply Prettier formatting. Linting is not currently configured because the
+available `typescript-eslint` version does not support this project's TypeScript 7 version.
+
+See [Testing](./docs/testing.md) for test coverage and commands, and
+[Release and maintenance](./docs/release.md) for CI checks, branch and promotion guidance,
+configuration, and maintenance practices.

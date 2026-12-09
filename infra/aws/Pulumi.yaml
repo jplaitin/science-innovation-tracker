@@ -1,0 +1,12 @@
+name: science-tracker-aws
+description: Single EC2 instance for the Science Innovation Tracker K3s demo
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+config:
+  aws:region:
+    value: eu-north-1
+  pulumi:tags:
+    value:
+      pulumi:template: aws-typescript

@@ -1,0 +1,8 @@
+encryptionsalt: v1:X2R+lEYZuL8=:v1:Q1Il8l5JMcTZlb5N:E3H0TVCry/zRptxlm04GpfMmVzbDSg==
+config:
+  kubernetes:context: kind-science-tracker
+  science-tracker-k8s:frontendImage: science-innovation-tracker-frontend:local
+  science-tracker-k8s:backendImage: science-innovation-tracker-backend:local
+  science-tracker-k8s:ingressClassName: nginx
+  science-tracker-k8s:frontendReplicas: 1
+  science-tracker-k8s:backendReplicas: 1
