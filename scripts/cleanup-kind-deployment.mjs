@@ -44,21 +44,14 @@ function getOutput(command, args) {
         ? `signal ${result.signal ?? "unknown"}`
         : `exit code ${result.status}`;
 
-    throw new Error(
-      `${command} failed with ${reason}: ${result.stderr?.trim() ?? ""}`,
-    );
+    throw new Error(`${command} failed with ${reason}: ${result.stderr?.trim() ?? ""}`);
   }
 
   return result.stdout ?? "";
 }
 
 function removeLeftoverTestContainers() {
-  const containerRows = getOutput("docker", [
-    "ps",
-    "--all",
-    "--format",
-    "{{.ID}}\t{{.Names}}",
-  ]);
+  const containerRows = getOutput("docker", ["ps", "--all", "--format", "{{.ID}}\t{{.Names}}"]);
 
   for (const row of containerRows.split(/\r?\n/)) {
     const [containerId, containerName] = row.split("\t");
@@ -86,9 +79,7 @@ if (!process.argv.includes("--confirm")) {
       .map((name) => name.trim());
 
     if (!clusters.includes(clusterName)) {
-      throw new Error(
-        `Kind cluster '${clusterName}' was not found; no resources were removed.`,
-      );
+      throw new Error(`Kind cluster '${clusterName}' was not found; no resources were removed.`);
     }
 
     run("kubectl", ["--context", kubernetesContext, "get", "nodes"]);

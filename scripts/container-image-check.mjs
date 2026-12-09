@@ -118,9 +118,7 @@ function showLogs(containerName) {
 }
 
 try {
-  run(process.execPath, [
-    join(repositoryRoot, "scripts", "build-container-images.mjs"),
-  ]);
+  run(process.execPath, [join(repositoryRoot, "scripts", "build-container-images.mjs")]);
 
   for (const container of containers) {
     run("docker", [

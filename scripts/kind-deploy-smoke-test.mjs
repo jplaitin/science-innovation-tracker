@@ -45,9 +45,7 @@ function getOutput(command, args) {
         ? `signal ${result.signal ?? "unknown"}`
         : `exit code ${result.status}`;
 
-    throw new Error(
-      `${command} failed with ${reason}: ${result.stderr?.trim() ?? ""}`,
-    );
+    throw new Error(`${command} failed with ${reason}: ${result.stderr?.trim() ?? ""}`);
   }
 
   return result.stdout ?? "";
@@ -70,9 +68,7 @@ function ensureClusterExists() {
 try {
   ensureClusterExists();
 
-  run(process.execPath, [
-    join(repositoryRoot, "scripts", "container-image-check.mjs"),
-  ]);
+  run(process.execPath, [join(repositoryRoot, "scripts", "container-image-check.mjs")]);
 
   run("kind", [
     "load",
@@ -89,13 +85,7 @@ try {
     clusterName,
   ]);
 
-  run("kubectl", [
-    "--context",
-    kubernetesContext,
-    "apply",
-    "-f",
-    ingressManifest,
-  ]);
+  run("kubectl", ["--context", kubernetesContext, "apply", "-f", ingressManifest]);
   run("kubectl", [
     "--context",
     kubernetesContext,
@@ -108,16 +98,9 @@ try {
     "--timeout=120s",
   ]);
 
-  run(
-    "pulumi",
-    ["up", "--stack", "local", "--yes"],
-    join(repositoryRoot, "infra", "kubernetes"),
-  );
+  run("pulumi", ["up", "--stack", "local", "--yes"], join(repositoryRoot, "infra", "kubernetes"));
 
-  for (const deployment of [
-    "science-tracker-frontend",
-    "science-tracker-backend",
-  ]) {
+  for (const deployment of ["science-tracker-frontend", "science-tracker-backend"]) {
     run("kubectl", [
       "--context",
       kubernetesContext,

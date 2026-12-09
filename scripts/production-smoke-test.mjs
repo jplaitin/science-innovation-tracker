@@ -50,18 +50,14 @@ await check("GET / serves the frontend", "/", async (response) => {
   }
 });
 
-await check(
-  "GET /api/projects reaches the backend",
-  "/api/projects",
-  async (response) => {
-    assertStatus(response, 200);
+await check("GET /api/projects reaches the backend", "/api/projects", async (response) => {
+  assertStatus(response, 200);
 
-    const projects = await readJson(response);
-    if (!Array.isArray(projects) || projects.length === 0) {
-      throw new Error("Expected a non-empty array of projects.");
-    }
-  },
-);
+  const projects = await readJson(response);
+  if (!Array.isArray(projects) || projects.length === 0) {
+    throw new Error("Expected a non-empty array of projects.");
+  }
+});
 
 await check(
   "GET /api/unknown returns a JSON 404, not frontend HTML",
