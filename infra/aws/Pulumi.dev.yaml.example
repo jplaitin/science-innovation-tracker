@@ -1,0 +1,3 @@
+config:
+  aws:region: eu-north-1
+  science-tracker-aws:instanceType: t3.small
