@@ -5,10 +5,10 @@ const config = new pulumi.Config();
 const frontendImage = config.require("frontendImage");
 const backendImage = config.require("backendImage");
 const namespaceName = config.get("namespace") ?? "science-tracker";
-const ingressClassName = config.get("ingressClassName") ?? "nginx";
+const ingressClassName = config.get("ingressClassName") ?? "traefik";
 
-function getReplicaCount(key: string): number {
-  const count = config.getNumber(key) ?? 1;
+function getReplicaCount(key: string, defaultValue: number): number {
+  const count = config.getNumber(key) ?? defaultValue;
 
   if (!Number.isInteger(count) || count < 1) {
     throw new Error(`${key} must be a positive integer.`);
@@ -17,8 +17,8 @@ function getReplicaCount(key: string): number {
   return count;
 }
 
-const frontendReplicas = getReplicaCount("frontendReplicas");
-const backendReplicas = getReplicaCount("backendReplicas");
+const frontendReplicas = getReplicaCount("frontendReplicas", 2);
+const backendReplicas = getReplicaCount("backendReplicas", 1);
 
 const appNamespace = new k8s.core.v1.Namespace("science-tracker-namespace", {
   metadata: {
@@ -117,7 +117,7 @@ const backendDeployment = new k8s.apps.v1.Deployment("science-tracker-backend", 
 
 const frontendService = new k8s.core.v1.Service("science-tracker-frontend-service", {
   metadata: {
-    name: "science-tracker-frontend",
+    name: "frontend",
     namespace: appNamespace.metadata.name,
   },
   spec: {
@@ -129,13 +129,13 @@ const frontendService = new k8s.core.v1.Service("science-tracker-frontend-servic
 
 const backendService = new k8s.core.v1.Service("science-tracker-backend-service", {
   metadata: {
-    name: "science-tracker-backend",
+    name: "backend",
     namespace: appNamespace.metadata.name,
   },
   spec: {
     type: "ClusterIP",
     selector: backendLabels,
-    ports: [{ name: "http", port: 80, targetPort: "http" }],
+    ports: [{ name: "http", port: 3000, targetPort: "http" }],
   },
 });
 
@@ -156,7 +156,7 @@ const ingress = new k8s.networking.v1.Ingress("science-tracker-ingress", {
               backend: {
                 service: {
                   name: backendService.metadata.name,
-                  port: { number: 80 },
+                  port: { number: 3000 },
                 },
               },
             },

@@ -3,3 +3,6 @@ config:
   kubernetes:context: kind-science-tracker
   science-tracker-k8s:frontendImage: science-innovation-tracker-frontend:local
   science-tracker-k8s:backendImage: science-innovation-tracker-backend:local
+  science-tracker-k8s:ingressClassName: nginx
+  science-tracker-k8s:frontendReplicas: 1
+  science-tracker-k8s:backendReplicas: 1
