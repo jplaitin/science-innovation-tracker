@@ -75,45 +75,89 @@ const frontendDeployment = new k8s.apps.v1.Deployment("science-tracker-frontend"
   },
 });
 
-const backendDeployment = new k8s.apps.v1.Deployment("science-tracker-backend", {
-  metadata: {
-    name: "science-tracker-backend",
-    namespace: appNamespace.metadata.name,
-    labels: backendLabels,
-  },
-  spec: {
-    replicas: backendReplicas,
-    selector: { matchLabels: backendLabels },
-    template: {
-      metadata: { labels: backendLabels },
-      spec: {
-        containers: [
-          {
-            name: "backend",
-            image: backendImage,
-            imagePullPolicy: "IfNotPresent",
-            ports: [{ name: "http", containerPort: 3000 }],
-            readinessProbe: {
-              httpGet: { path: "/healthz", port: "http" },
-              periodSeconds: 5,
-              timeoutSeconds: 2,
+const backendDeployment = new k8s.apps.v1.Deployment(
+  "science-tracker-backend",
+  {
+    metadata: {
+      name: "science-tracker-backend",
+      namespace: appNamespace.metadata.name,
+      labels: backendLabels,
+    },
+    spec: {
+      replicas: backendReplicas,
+      selector: { matchLabels: backendLabels },
+      template: {
+        metadata: { labels: backendLabels },
+        spec: {
+          containers: [
+            {
+              name: "backend",
+              image: backendImage,
+              imagePullPolicy: "IfNotPresent",
+              ports: [{ name: "http", containerPort: 3000 }],
+              readinessProbe: {
+                httpGet: { path: "/healthz", port: "http" },
+                periodSeconds: 5,
+                timeoutSeconds: 2,
+              },
+              livenessProbe: {
+                httpGet: { path: "/healthz", port: "http" },
+                initialDelaySeconds: 10,
+                periodSeconds: 10,
+                timeoutSeconds: 2,
+              },
+              resources: {
+                requests: { cpu: "100m", memory: "128Mi" },
+                limits: { cpu: "500m", memory: "512Mi" },
+              },
             },
-            livenessProbe: {
-              httpGet: { path: "/healthz", port: "http" },
-              initialDelaySeconds: 10,
-              periodSeconds: 10,
-              timeoutSeconds: 2,
-            },
-            resources: {
-              requests: { cpu: "100m", memory: "128Mi" },
-              limits: { cpu: "500m", memory: "512Mi" },
-            },
-          },
-        ],
+          ],
+        },
       },
     },
   },
-});
+  {
+    // Let the HPA manage backend replicas after Pulumi creates the initial pod.
+    ignoreChanges: ["spec.replicas"],
+  },
+);
+
+const backendAutoscaler = new k8s.autoscaling.v2.HorizontalPodAutoscaler(
+  "science-tracker-backend-autoscaler",
+  {
+    metadata: {
+      name: "science-tracker-backend",
+      namespace: appNamespace.metadata.name,
+    },
+    spec: {
+      scaleTargetRef: {
+        apiVersion: "apps/v1",
+        kind: "Deployment",
+        name: backendDeployment.metadata.name,
+      },
+      minReplicas: 1,
+      maxReplicas: 2,
+      metrics: [
+        {
+          type: "Resource",
+          resource: {
+            name: "cpu",
+            target: {
+              type: "Utilization",
+              averageUtilization: 50,
+            },
+          },
+        },
+      ],
+      behavior: {
+        scaleDown: {
+          // Shorten the default wait so the demo can show scale-down promptly.
+          stabilizationWindowSeconds: 60,
+        },
+      },
+    },
+  },
+);
 
 const frontendService = new k8s.core.v1.Service("science-tracker-frontend-service", {
   metadata: {
@@ -180,6 +224,7 @@ const ingress = new k8s.networking.v1.Ingress("science-tracker-ingress", {
 export const namespace = appNamespace.metadata.name;
 export const frontendDeploymentName = frontendDeployment.metadata.name;
 export const backendDeploymentName = backendDeployment.metadata.name;
+export const backendAutoscalerName = backendAutoscaler.metadata.name;
 export const frontendServiceName = frontendService.metadata.name;
 export const backendServiceName = backendService.metadata.name;
 export const ingressName = ingress.metadata.name;

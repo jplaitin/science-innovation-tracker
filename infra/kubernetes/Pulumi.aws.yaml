@@ -1,0 +1,7 @@
+encryptionsalt: v1:MhT2X2QbMbs=:v1:CAkII74+j4OaNfNX:joHonB/w1x5aPjKgcDH5hlHYIwPG6Q==
+config:
+  science-tracker-k8s:frontendImage: ghcr.io/jplaitin/science-innovation-tracker-frontend:sha-ed32d1caf632400872024413c8d6a13ec8bda593
+  science-tracker-k8s:backendImage: ghcr.io/jplaitin/science-innovation-tracker-backend:sha-ed32d1caf632400872024413c8d6a13ec8bda593
+  kubernetes:context: science-tracker-aws
+  science-tracker-k8s:frontendReplicas: "1"
+  science-tracker-k8s:backendReplicas: "1"
