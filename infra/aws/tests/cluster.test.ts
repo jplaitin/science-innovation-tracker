@@ -2,7 +2,7 @@ import * as pulumi from "@pulumi/pulumi";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const registrations: pulumi.runtime.MockResourceArgs[] = [];
-let instanceRegistration!: Promise<pulumi.runtime.MockResourceArgs>;
+let scalingPolicyRegistration!: Promise<pulumi.runtime.MockResourceArgs>;
 
 function getResource(name: string): pulumi.runtime.MockResourceArgs {
   const resource = registrations.find((registration) => registration.name === name);
@@ -15,10 +15,10 @@ function getResource(name: string): pulumi.runtime.MockResourceArgs {
 }
 
 beforeAll(async () => {
-  let resolveInstanceRegistration!: (args: pulumi.runtime.MockResourceArgs) => void;
+  let resolveScalingPolicy!: (args: pulumi.runtime.MockResourceArgs) => void;
 
-  instanceRegistration = new Promise((resolve) => {
-    resolveInstanceRegistration = resolve;
+  scalingPolicyRegistration = new Promise((resolve) => {
+    resolveScalingPolicy = resolve;
   });
 
   await pulumi.runtime.setMocks(
@@ -26,8 +26,8 @@ beforeAll(async () => {
       newResource(args) {
         registrations.push(args);
 
-        if (args.name === "science-tracker-k3s-instance") {
-          resolveInstanceRegistration(args);
+        if (args.name === "backend-scaling-policy") {
+          resolveScalingPolicy(args);
         }
 
         return {
@@ -57,48 +57,61 @@ beforeAll(async () => {
 
   pulumi.runtime.setAllConfig({
     "aws:region": "eu-north-1",
-    "science-tracker-aws:instanceType": "t3.small",
+    "science-tracker-aws:deployServices": "true",
+    "science-tracker-aws:imageTag": "test-sha",
   });
 
   await import("../index.js");
-  await instanceRegistration;
+  await scalingPolicyRegistration;
 });
 
-describe("AWS single-node K3s instance", () => {
-  it("uses a default subnet and installs K3s on one EC2 instance", async () => {
-    const instance = await instanceRegistration;
-
-    expect(instance.type).toBe("aws:ec2/instance:Instance");
-    expect(instance.inputs).toMatchObject({
-      ami: "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64",
-      instanceType: "t3.small",
-      subnetId: "subnet-a",
-      associatePublicIpAddress: true,
-      metadataOptions: { httpTokens: "required" },
-      userData: expect.stringContaining(
-        "curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL=stable sh -",
-      ),
-    });
+describe("AWS ECS deployment", () => {
+  it("creates ECR repositories for both images", () => {
+    expect(getResource("frontend-repository").inputs.name).toBe("science-tracker-frontend");
+    expect(getResource("backend-repository").inputs.name).toBe("science-tracker-backend");
   });
 
-  it("allows HTTP but not public SSH ingress", () => {
-    const securityGroup = getResource("science-tracker-instance-security-group");
-
-    expect(securityGroup.inputs.ingress).toEqual([
+  it("routes API requests to the backend and other requests to the frontend", () => {
+    expect(getResource("http-listener").inputs.defaultActions).toEqual([
       expect.objectContaining({
-        protocol: "tcp",
-        fromPort: 80,
-        toPort: 80,
-        cidrBlocks: ["0.0.0.0/0"],
+        type: "forward",
+        targetGroupArn: expect.anything(),
+      }),
+    ]);
+
+    expect(getResource("api-rule").inputs.conditions).toEqual([
+      expect.objectContaining({
+        pathPattern: { values: ["/api", "/api/*"] },
       }),
     ]);
   });
 
-  it("attaches the Systems Manager access policy to the instance role", () => {
-    const attachment = getResource("science-tracker-ssm-policy");
+  it("runs one Fargate task for each service", () => {
+    for (const serviceName of ["frontend-service", "backend-service"]) {
+      expect(getResource(serviceName).inputs).toMatchObject({
+        launchType: "FARGATE",
+        desiredCount: 1,
+        networkConfiguration: { assignPublicIp: true },
+      });
+    }
+  });
 
-    expect(attachment.inputs).toMatchObject({
-      policyArn: "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+  it("scales the backend between one and two tasks", () => {
+    expect(getResource("backend-scaling-target").inputs).toMatchObject({
+      minCapacity: 1,
+      maxCapacity: 2,
+      serviceNamespace: "ecs",
+      scalableDimension: "ecs:service:DesiredCount",
+    });
+
+    expect(getResource("backend-scaling-policy").inputs).toMatchObject({
+      policyType: "TargetTrackingScaling",
+      targetTrackingScalingPolicyConfiguration: {
+        targetValue: 50,
+        predefinedMetricSpecification: {
+          predefinedMetricType: "ECSServiceAverageCPUUtilization",
+        },
+      },
     });
   });
 });

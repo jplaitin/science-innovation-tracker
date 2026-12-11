@@ -71,27 +71,32 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
-      - name: Log in to GitHub Container Registry
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GHCR_USER: ${{ github.actor }}
-        run:
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and publish frontend image
         env:
-          IMAGE: ghcr.io/jplaitin/science-innovation-tracker-frontend
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: sha-${{ github.sha }}
         run: |
-          docker build --file frontend/Dockerfile --tag "$IMAGE:sha-$GITHUB_SHA" .
-          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker build --file frontend/Dockerfile --tag "$REGISTRY/science-tracker-frontend:$IMAGE_TAG" .
+          docker push "$REGISTRY/science-tracker-frontend:$IMAGE_TAG"
 
       - name: Build and publish backend image
         env:
-          IMAGE: ghcr.io/jplaitin/science-innovation-tracker-backend
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: sha-${{ github.sha }}
         run: |
-          docker build --file backend/Dockerfile --tag "$IMAGE:sha-$GITHUB_SHA" .
-          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker build --file backend/Dockerfile --tag "$REGISTRY/science-tracker-backend:$IMAGE_TAG" .
+          docker push "$REGISTRY/science-tracker-backend:$IMAGE_TAG"
