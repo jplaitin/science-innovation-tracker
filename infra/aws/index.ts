@@ -91,6 +91,7 @@ if (deployServices) {
   });
 
   const loadBalancer = new aws.lb.LoadBalancer("application-load-balancer", {
+    name: "science-tracker",
     internal: false,
     loadBalancerType: "application",
     securityGroups: [albSecurityGroup.id],
