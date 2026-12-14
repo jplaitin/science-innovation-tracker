@@ -9,17 +9,13 @@ feed links to the original article and the Hacker News discussion.
 - `GET /api/news` retrieves science-focused Hacker News stories, removes duplicate stories, and
   returns the newest first.
 - The frontend displays article links and Hacker News discussion links.
-- `GET /api/projects` and `GET /api/projects/:id` provide a separate project demo backed by
-  in-memory data.
-- Shared Zod schemas define and validate project and news-item data.
+- A shared Zod schema defines and validates news-item data.
 
 ## News source and limitations
 
 Hacker News is a community-submitted source, not a scientific fact-checking service. Algolia's
 search results can be noisy or incomplete, and the external API's availability is not guaranteed.
 Stories are read-only; users cannot create or publish news through this app.
-
-The project demo is not persisted: its in-memory data resets when the backend restarts.
 
 ## Run locally
 

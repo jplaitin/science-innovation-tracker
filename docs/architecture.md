@@ -4,7 +4,7 @@ The repository is an npm-workspace monorepo with three TypeScript workspaces:
 
 - `backend/` — Express HTTP application
 - `frontend/` — React application built with Vite
-- `shared/` — Zod schemas and inferred TypeScript types
+- `shared/` — Zod news schema and inferred TypeScript type
 
 ## News request flow
 
@@ -32,40 +32,22 @@ Hacker News is community-submitted and is not a scientific fact-checking service
 availability is not guaranteed, so the provider logic is kept in a backend service rather than the
 route.
 
-## Project demo request flow
-
-```text
-React App
-  -> frontend/src/api/projects.ts
-  -> GET /api/projects
-  -> Vite development proxy
-  -> Express app
-  -> projectRoutes
-  -> projectRepository
-  -> in-memory project array
-```
-
-The project list remains available at `/projects`; individual demo records are available at
-`/projects/:id`. Project data is a placeholder held in process memory and is lost when the backend
-restarts.
-
 ## Backend
 
-`src/app.ts` creates the Express application, enables JSON body parsing, and mounts `newsRoutes` at
-`/api/news` and `projectRoutes` at `/api/projects`. `src/server.ts` starts the listener and controls
+`src/app.ts` creates the Express application, enables JSON body parsing, exposes a health check at
+`/healthz`, and mounts `newsRoutes` at `/api/news`. `src/server.ts` starts the listener and controls
 the port.
 
 `newsRoutes` delegates to `newsService`, which owns the Algolia integration and provider-response
-validation. `projectRoutes` delegates directly to the in-memory project repository.
+validation.
 
 ## Frontend
 
-`src/main.tsx` mounts `src/App.tsx`. The app owns loading, error, and empty-state UI behavior.
-`src/api/news.ts` fetches the news endpoint; `src/api/projects.ts` contains project API calls. Vite
-proxies relative `/api` requests to Express on port `3000` during development.
+`src/main.tsx` mounts `src/App.tsx`. The app owns loading, error, and not-found UI behavior.
+`src/api/news.ts` fetches the news endpoint. Vite proxies relative `/api` requests to Express on
+port `3000` during development.
 
 ## Shared package
 
-The shared workspace provides the Zod `newsItemSchema` and `projectSchema`, with inferred `NewsItem`
-and `Project` types. The backend uses the news schema when mapping provider data, and the frontend
-uses it to validate API responses.
+The shared workspace provides the Zod `newsItemSchema` and inferred `NewsItem` type. The backend
+uses the schema when mapping provider data, and the frontend uses it to validate API responses.

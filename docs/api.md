@@ -1,6 +1,6 @@
 # API
 
-The backend exposes a read-only news feed and project demo endpoints.
+The backend exposes a read-only science news feed.
 
 ## News
 
@@ -52,40 +52,8 @@ validated and mapped. The endpoint does not substitute demo data.
 Hacker News is community-submitted and is not a scientific fact-checking service. Search results may
 be noisy or incomplete, and the external API's availability is not guaranteed.
 
-## Projects
-
-### `GET /api/projects`
-
-Returns the in-memory project array.
-
-**Successful response**
-
-- Status: `200 OK`
-- Content: JSON array of project objects
-
-The demo contains one placeholder project. Its data is held in memory and resets when the backend
-restarts.
-
-### `GET /api/projects/:id`
-
-Returns the project matching the supplied ID.
-
-**Successful response**
-
-- Status: `200 OK`
-- Content: A project object matching the shared `projectSchema`
-
-**Not-found response**
-
-- Status: `404 Not Found`
-- Content:
-
-```json
-{ "error": "Project not found" }
-```
-
 ## Configuration and limitations
 
 The server reads `PORT` from the environment and defaults to `3000`. The backend uses
-`express.json()` for JSON request bodies. The APIs are read-only and have no authentication,
+`express.json()` for JSON request bodies. The news API is read-only and has no authentication,
 database, or persistence.

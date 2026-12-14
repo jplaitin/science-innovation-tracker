@@ -29,12 +29,6 @@ These tests do not depend on the live news provider.
 
 Route tests import the Express application and use Supertest without starting the HTTP listener.
 
-Project route tests verify:
-
-- `GET /api/projects` returns `200` and the configured demo project in a JSON array.
-- `GET /api/projects/:id` returns `200` and the matching project.
-- `GET /api/projects/:id` returns `404` and `{ "error": "Project not found" }` for an unknown ID.
-
 News route tests verify:
 
 - `GET /api/news` returns `200` with a validated news-item array.

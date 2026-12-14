@@ -33,7 +33,7 @@ if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 20) {
   throw new Error("Concurrency must be an integer between 1 and 20.");
 }
 
-const targetUrl = new URL("/api/projects", baseUrl.origin);
+const targetUrl = new URL("/healthz", baseUrl.origin);
 const stopAt = Date.now() + durationSeconds * 1000;
 let successfulRequests = 0;
 let failedRequests = 0;
@@ -49,7 +49,7 @@ async function sendRequests() {
       await response.arrayBuffer();
 
       if (!response.ok) {
-        throw new Error(`GET /api/projects returned HTTP ${response.status}.`);
+        throw new Error(`GET /healthz returned HTTP ${response.status}.`);
       }
 
       successfulRequests += 1;
@@ -63,9 +63,7 @@ async function sendRequests() {
   }
 }
 
-console.log(
-  `Sending GET /api/projects for up to ${durationSeconds}s with concurrency ${concurrency}.`,
-);
+console.log(`Sending GET /healthz for up to ${durationSeconds}s with concurrency ${concurrency}.`);
 
 await Promise.all(Array.from({ length: concurrency }, () => sendRequests()));
 

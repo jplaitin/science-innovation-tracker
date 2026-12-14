@@ -34,6 +34,35 @@ async function readJson(response) {
   return response.json();
 }
 
+function isHttpUrl(value) {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function isNewsItem(item) {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    !Array.isArray(item) &&
+    typeof item.id === "string" &&
+    item.id.trim().length > 0 &&
+    typeof item.title === "string" &&
+    item.title.trim().length > 0 &&
+    isHttpUrl(item.articleUrl) &&
+    isHttpUrl(item.discussionUrl) &&
+    typeof item.publishedAt === "string" &&
+    Number.isFinite(Date.parse(item.publishedAt))
+  );
+}
+
 const failures = [];
 
 await check("GET / serves the frontend", "/", async (response) => {
@@ -50,12 +79,12 @@ await check("GET / serves the frontend", "/", async (response) => {
   }
 });
 
-await check("GET /api/projects reaches the backend", "/api/projects", async (response) => {
+await check("GET /api/news returns valid news data", "/api/news", async (response) => {
   assertStatus(response, 200);
 
-  const projects = await readJson(response);
-  if (!Array.isArray(projects) || projects.length === 0) {
-    throw new Error("Expected a non-empty array of projects.");
+  const newsItems = await readJson(response);
+  if (!Array.isArray(newsItems) || !newsItems.every(isNewsItem)) {
+    throw new Error("Expected an array of valid news items.");
   }
 });
 

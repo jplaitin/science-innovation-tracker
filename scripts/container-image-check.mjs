@@ -105,6 +105,62 @@ async function check(name, url, expectedStatus, validate) {
   console.log(`PASS: ${name}`);
 }
 
+function isHttpUrl(value) {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function isNewsItem(item) {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    !Array.isArray(item) &&
+    typeof item.id === "string" &&
+    item.id.trim().length > 0 &&
+    typeof item.title === "string" &&
+    item.title.trim().length > 0 &&
+    isHttpUrl(item.articleUrl) &&
+    isHttpUrl(item.discussionUrl) &&
+    typeof item.publishedAt === "string" &&
+    Number.isFinite(Date.parse(item.publishedAt))
+  );
+}
+
+async function checkNewsApi(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(5_000),
+  });
+
+  if (response.status === 502) {
+    const errorResponse = await readJson(response);
+    if (errorResponse.error !== "News provider unavailable") {
+      throw new Error(`Unexpected provider error: ${JSON.stringify(errorResponse)}`);
+    }
+
+    console.log("PASS: Backend reports news provider failure explicitly");
+    return;
+  }
+
+  if (response.status !== 200) {
+    throw new Error(`Expected HTTP 200 or 502; got ${response.status}.`);
+  }
+
+  const newsItems = await readJson(response);
+  if (!Array.isArray(newsItems) || !newsItems.every(isNewsItem)) {
+    throw new Error("Expected an array of valid news items.");
+  }
+
+  console.log("PASS: Backend serves valid news data");
+}
+
 function showLogs(containerName) {
   console.error(`Logs from ${containerName}:`);
   const result = spawnSync("docker", ["logs", "--tail", "100", containerName], {
@@ -153,17 +209,7 @@ try {
     }
   });
 
-  await check(
-    "Backend serves projects as JSON",
-    `${backendUrl}/api/projects`,
-    200,
-    async (response) => {
-      const projects = await readJson(response);
-      if (!Array.isArray(projects) || projects.length === 0) {
-        throw new Error("Expected a non-empty array of projects.");
-      }
-    },
-  );
+  await checkNewsApi(`${backendUrl}/api/news`);
 
   await check(
     "Backend returns JSON 404 for an unknown API route",
