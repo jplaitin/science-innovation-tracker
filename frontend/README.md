@@ -1,7 +1,6 @@
 # Frontend
 
-The frontend is a React 19 application built with Vite. It shows science news at `/` and provides a
-separate project demo at `/projects` and `/projects/:id`.
+The frontend is a React 19 application built with Vite. It shows science news at `/`.
 
 ## Local development configuration
 
@@ -23,40 +22,24 @@ production, the host must route `/api` requests to the backend.
 
 - `index.html` provides the Vite entry document and root DOM element.
 - `src/main.tsx` creates the React root and renders `App` in `StrictMode`.
-- `src/App.tsx` selects the news or project view and handles loading, error, and not-found states.
+- `src/App.tsx` loads the news view and handles loading, error, and not-found states.
 - `src/api/news.ts` fetches and validates news items.
-- `src/api/projects.ts` fetches and validates project data.
 - `src/components/NewsFeed.tsx` renders news stories and their source links.
-- `src/components/ProjectList.tsx` and `src/components/ProjectListItem.tsx` render the project list.
-- `src/components/ProjectDetails.tsx` renders an individual project's details.
 - `vite.config.ts` loads the root env file and configures the development proxy.
 
-## API modules and shared schemas
+## News API
 
-The API modules use relative URLs so the frontend can use same-origin routing in production:
-
-- `fetchNews()` requests `/api/news` and validates the response with the shared news-item schema.
-- `fetchProjects()` requests `/api/projects` and validates the response with
-  `projectSchema.array()`.
-- `fetchProjectById(id)` requests `/api/projects/:id`, validates successful responses with
-  `projectSchema`, and returns `null` for a `404`.
-
+`fetchNews()` requests `/api/news` and validates the response with the shared news-item schema.
 Other unsuccessful responses throw an error containing the HTTP status.
 
-## UI states and navigation
+## UI states
 
-The app displays:
-
-- Loading feedback while data is being fetched.
-- An accessible error message when a request fails.
-- An empty-state message when the news or project list has no entries.
-- A not-found message when a project ID does not exist or the URL is unrecognized.
-- The news feed at `/`, with links to each article and its Hacker News discussion.
-- The project list at `/projects`, with links to project details.
-- Project details at `/projects/:id`, with a link back to the list.
+The app displays loading feedback while news is being fetched, an accessible error message when a
+request fails, and a not-found message for unrecognized URLs. At `/`, it displays the news feed with
+links to each article and its Hacker News discussion.
 
 The app uses URL paths without a client-side routing library. The web server serving the frontend
-must serve the app entry page for `/projects/:id` URLs so direct navigation and page refreshes work.
+must serve the app entry page for direct navigation and page refreshes.
 
 ## Package scripts
 
